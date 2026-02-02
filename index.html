@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi fa cosa per la sicurezza?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 8px;
+        }
+
+        .container {
+            width: 800px;
+            height: 550px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* PAGINA ISTRUZIONI */
+        #instructions-page {
+            padding: 30px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .instructions-header {
+            text-align: center;
+        }
+
+        .instructions-header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .instructions-header p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        .instructions-content {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .instructions-content h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .instructions-content h2::before {
+            content: "ℹ️";
+            margin-right: 10px;
+            font-size: 22px;
+        }
+
+        .instructions-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions-list li {
+            padding: 12px 0;
+            color: #555;
+            font-size: 16px;
+            line-height: 1.2;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .instructions-list li::before {
+            content: "▶";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 12px;
+            margin-top: 2px;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 3px rgba(102, 126, 234, 0.4);
+            align-self: center;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(102, 126, 234, 0.6);
+        }
+
+        .start-button:active {
+            transform: translateY(-1px);
+        }
+
+        /* PAGINA GIOCO */
+        #game-page {
+            display: none;
+            padding: 10px;
+            height: 100%;
+            flex-direction: column;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .game-header h1 {
+            color: #667eea;
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .game-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .game-area {
+            flex: 1;
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        /* COLONNA COMPITI (sinistra) */
+        .tasks-column {
+            flex: 1;
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .tasks-column h3 {
+            color: #333;
+            font-size: 15px;
+            margin-bottom: 8px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .task-card {
+            background: white;
+            padding: 18px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: move;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            border-left: 4px solid #667eea;
+            font-size: 14px;
+            line-height: 1.2;
+        }
+
+        .task-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .task-card.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        .task-card.placed {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* COLONNA FIGURE (destra) */
+        .roles-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .role-zone {
+    background: #fff;
+    border: 3px dashed #ccc;
+    border-radius: 12px;
+    padding: 8px;
+    height: 65px; /* <--- ALTEZZA FISSA */
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden; /* <--- TAGLIA OVERFLOW */
+}
+
+.role-zone h4 {
+    color: #667eea;
+    font-size: 14px; /* <--- PIÙ PICCOLO */
+    margin-bottom: 5px;
+    text-align: center;
+    font-weight: bold;
+}
+
+
+        .role-zone.drag-over {
+            background: #e8f0ff;
+            border-color: #667eea;
+            border-style: solid;
+            transform: scale(1.02);
+        }
+
+        .role-zone.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            border-style: solid;
+        }
+
+        .role-zone.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            border-style: solid;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+       .dropped-task {
+    background: #e8f0ff;
+    padding: 6px 8px; /* <--- PADDING RIDOTTO */
+    border-radius: 6px;
+    margin-top: 5px;
+    font-size: 9px; /* <--- FONT PIÙ PICCOLO */
+    border-left: 3px solid #667eea;
+    animation: dropIn 0.3s ease-out;
+    line-height: 0.9; /* <--- INTERLINEA COMPATTA */
+    overflow: hidden; /* <--- TAGLIA SE TROPPO LUNGO */
+    text-overflow: ellipsis; /* <--- ... SE TROPPO LUNGO */
+    white-space: nowrap; /* <--- TUTTO SU UNA RIGA */
+}
+        @keyframes dropIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* FEEDBACK */
+        .feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeInOut 2s;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .feedback.correct {
+            background: #28a745;
+            color: white;
+        }
+
+        .feedback.incorrect {
+            background: #dc3545;
+            color: white;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+
+        /* PULSANTI FOOTER */
+        .game-footer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding-top: 6px;
+            border-top: 2px solid #eee;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-restart {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-restart:hover {
+            background: #ffb300;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+        }
+
+        .btn-close {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-close:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        /* MODALE COMPLETAMENTO */
+        .completion-modal {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: modalPop 0.5s ease-out;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-content h2 {
+            color: #28a745;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        /* RESPONSIVE per tablet più piccoli */
+        @media (max-width: 850px) {
+            .container {
+                width: 100%;
+                height: 100vh;
+            }
+        }
+
+        /* Scrollbar personalizzata */
+        .tasks-column::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .tasks-column::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .tasks-column::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .tasks-column::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- PAGINA ISTRUZIONI -->
+        <div id="instructions-page">
+            <div class="instructions-header">
+                <h1>🎯 Chi fa cosa per la sicurezza?</h1>
+                <p>Abbina i compiti alle figure della sicurezza</p>
+                   
+            </div>
+
+            <div class="instructions-content">
+                <h2>Come si gioca</h2>
+                <ul class="instructions-list">
+                    <li><strong>Trascina</strong> ogni compito dalla colonna di sinistra alla figura corretta nella colonna di destra</li>
+                    <li>Ogni figura della sicurezza ha <strong>responsabilità specifiche</strong></li>
+                    <li>Se sbagli, riceverai un <strong>feedback immediato</strong> e potrai riprovare</li>
+                    <li>Completa tutti gli abbinamenti per terminare il gioco!</li>
+                    <li><strong>Obiettivo:</strong> Imparare chi fa cosa nel sistema di prevenzione scolastico</li>
+                </ul>
+            </div>
+
+            <button class="start-button" onclick="startGame()">▶ Inizia il Gioco</button>
+        </div>
+
+        <!-- PAGINA GIOCO -->
+        <div id="game-page">
+            <div class="game-header">
+                <h1>Chi fa cosa per la sicurezza?</h1>
+            <button class="btn btn-restart" onclick="restartGame()">🔄 Ricomincia</button>
+            <button class="btn btn-close" onclick="window.close()">← Torna al corso</button>                     
+            </div>
+
+            <div class="game-area">
+                <!-- COLONNA COMPITI -->
+                <div class="tasks-column">
+                    <h3>📋 Compiti e Responsabilità</h3>
+                    <div id="tasks-container">
+                        <!-- Le card verranno generate da JavaScript -->
+                    </div>
+                </div>
+
+                <!-- COLONNA FIGURE -->
+                <div class="roles-column" id="roles-container">
+                    <!-- Le zone verranno generate da JavaScript -->
+                </div>
+            </div>
+
+            
+        </div>
+
+        <!-- MODALE COMPLETAMENTO -->
+        <div class="completion-modal" id="completion-modal">
+            <div class="modal-content">
+                <h2>🎉 Complimenti!</h2>
+                <p>Hai completato il gioco con successo!<br>Ora conosci bene chi fa cosa per la sicurezza nella scuola.</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-restart" onclick="restartGame()">🔄 Gioca ancora</button>
+                    <button class="btn btn-close" onclick="window.close()">← Torna al corso</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATI DEL GIOCO
+        const gameData = {
+            roles: [
+                { id: 'ds', name: 'Dirigente Scolastico', icon: '👔' },
+                { id: 'rspp', name: 'RSPP', icon: '🛡️' },
+                { id: 'rls', name: 'RLS', icon: '🗣️' },
+                { id: 'addetto-incendio', name: 'Addetto Antincendio', icon: '🧯' },
+                { id: 'addetto-ps', name: 'Addetto Primo Soccorso', icon: '🏥' },
+                { id: 'lavoratore', name: 'Lavoratore', icon: '👤' }
+            ],
+            tasks: [
+    { id: 1, text: 'Redige il DVR (Documento Valutazione Rischi)', correctRole: 'ds', feedback: 'Esatto! Il Dirigente Scolastico ha l\'obbligo non delegabile di redigere il DVR.' },
+    
+    { id: 2, text: 'Propone misure di prevenzione e protezione', correctRole: 'rspp', feedback: 'Corretto! L\'RSPP è il consulente tecnico che suggerisce le misure di sicurezza.' },
+    
+    { id: 3, text: 'Rappresenta i lavoratori nelle questioni di sicurezza', correctRole: 'rls', feedback: 'Perfetto! Il RLS è eletto dai lavoratori per rappresentarli.' },
+    
+    { id: 4, text: 'Interviene in caso di principio di incendio', correctRole: 'addetto-incendio', feedback: 'Giusto! L\'Addetto Antincendio gestisce le emergenze incendio.' },
+    
+    { id: 5, text: 'Presta i primi soccorsi in caso di infortunio', correctRole: 'addetto-ps', feedback: 'Esatto! L\'Addetto al Primo Soccorso interviene sugli infortunati.' },
+    
+    { id: 6, text: 'Segnala immediatamente situazioni pericolose', correctRole: 'lavoratore', feedback: 'Corretto! È obbligo del lavoratore segnalare pericoli (art. 20).' }
+]
+        };
+
+        let completedTasks = 0;
+
+        // INIZIALIZZA IL GIOCO
+        function startGame() {
+            document.getElementById('instructions-page').style.display = 'none';
+            document.getElementById('game-page').style.display = 'flex';
+            initGame();
+        }
+        // Funzione per mescolare array (Fisher-Yates shuffle)
+function shuffleArray(array) {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+       function initGame() {
+    completedTasks = 0;
+    
+    // Genera le card dei compiti - MESCOLA PRIMA!
+    const tasksContainer = document.getElementById('tasks-container');
+    tasksContainer.innerHTML = '';
+    
+    const shuffledTasks = shuffleArray(gameData.tasks); // <--- AGGIUNTO SHUFFLE
+    
+    shuffledTasks.forEach(task => {  // <--- USA shuffledTasks invece di gameData.tasks
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        card.draggable = true;
+        card.dataset.taskId = task.id;
+        card.dataset.correctRole = task.correctRole;
+        card.textContent = task.text;
+        
+        card.addEventListener('dragstart', handleDragStart);
+        card.addEventListener('dragend', handleDragEnd);
+        
+        tasksContainer.appendChild(card);
+    });
+
+    // Genera le zone delle figure - ANCHE QUESTE MESCOLA!
+    const rolesContainer = document.getElementById('roles-container');
+    rolesContainer.innerHTML = '';
+    
+    const shuffledRoles = shuffleArray(gameData.roles); // <--- AGGIUNTO SHUFFLE
+    
+    shuffledRoles.forEach(role => { // <--- USA shuffledRoles
+        const zone = document.createElement('div');
+        zone.className = 'role-zone';
+        zone.dataset.roleId = role.id;
+        
+        const title = document.createElement('h4');
+        title.textContent = `${role.icon} ${role.name}`;
+        zone.appendChild(title);
+        
+        zone.addEventListener('dragover', handleDragOver);
+        zone.addEventListener('dragleave', handleDragLeave);
+        zone.addEventListener('drop', handleDrop);
+        
+        rolesContainer.appendChild(zone);
+    });
+}
+
+        // GESTIONE DRAG & DROP
+        let draggedElement = null;
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', e.target.innerHTML);
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.classList.add('drag-over');
+            return false;
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            e.preventDefault();
+
+            const zone = e.currentTarget;
+            zone.classList.remove('drag-over');
+
+            if (draggedElement) {
+                const taskId = parseInt(draggedElement.dataset.taskId);
+                const correctRole = draggedElement.dataset.correctRole;
+                const droppedRole = zone.dataset.roleId;
+
+                const task = gameData.tasks.find(t => t.id === taskId);
+
+                if (correctRole === droppedRole) {
+                    // RISPOSTA CORRETTA
+                    zone.classList.add('correct');
+                    showFeedback(zone, '✓ Corretto!', true);
+                    
+                    // Aggiungi il compito nella zona
+                    const droppedTask = document.createElement('div');
+                    droppedTask.className = 'dropped-task';
+                    droppedTask.textContent = draggedElement.textContent;
+                    zone.appendChild(droppedTask);
+
+                    // Segna la card come completata
+                    draggedElement.classList.add('placed');
+                    draggedElement.draggable = false;
+
+                    completedTasks++;
+
+                    // Verifica se il gioco è completato
+                    if (completedTasks === gameData.tasks.length) {
+                        setTimeout(showCompletionModal, 1000);
+                    }
+
+                    setTimeout(() => {
+                        zone.classList.remove('correct');
+                    }, 2000);
+
+                } else {
+                    // RISPOSTA ERRATA
+                    zone.classList.add('incorrect');
+                    showFeedback(zone, '✗ Ops! Riprova', false);
+                    
+                    setTimeout(() => {
+                        zone.classList.remove('incorrect');
+                    }, 1500);
+                }
+            }
+
+            draggedElement = null;
+            return false;
+        }
+
+        function showFeedback(element, message, isCorrect) {
+            const feedback = document.createElement('div');
+            feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedback.textContent = message;
+            element.appendChild(feedback);
+
+            setTimeout(() => {
+                feedback.remove();
+            }, 2000);
+        }
+
+        function showCompletionModal() {
+            document.getElementById('completion-modal').style.display = 'flex';
+        }
+
+        function restartGame() {
+            document.getElementById('completion-modal').style.display = 'none';
+            initGame();
+        }
+
+        // Previeni comportamenti di default del drag su tutta la pagina
+        document.addEventListener('dragover', function(e) {
+            e.preventDefault();
+        }, false);
+
+        document.addEventListener('drop', function(e) {
+            e.preventDefault();
+        }, false);
+    </script>
+</body>
+</html>
